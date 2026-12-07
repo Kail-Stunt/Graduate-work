@@ -6,10 +6,10 @@ import jakarta.validation.constraints.Size;
 
 public class UpdateUserRequest {
 
-    @Size(min = 3, max = 10)
+    @Size(min = 1, max = 100)
     private String firstName;
 
-    @Size(min = 3, max = 10)
+    @Size(min = 1, max = 100)
     private String lastName;
 
     @Pattern(regexp = "\\+7\\s?\\(?\\d{3}\\)?\\s?\\d{3}-?\\d{2}-?\\d{2}")

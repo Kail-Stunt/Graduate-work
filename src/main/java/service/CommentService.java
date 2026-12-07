@@ -1,5 +1,6 @@
 package service;
 
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import dto.request.CreateOrUpdateCommentRequest;
@@ -69,7 +70,7 @@ public class CommentService {
         }
 
         if (!comment.getAuthor().getId().equals(author.getId())) {
-            throw new IllegalArgumentException("You can only delete your own comments");
+            throw new AccessDeniedException("You can only delete your own comments");
         }
 
         commentRepository.delete(comment);
@@ -85,7 +86,7 @@ public class CommentService {
         }
 
         if (!comment.getAuthor().getId().equals(author.getId())) {
-            throw new IllegalArgumentException("You can only update your own comments");
+            throw new AccessDeniedException("You can only update your own comments");
         }
 
         if (request.getText() != null) {

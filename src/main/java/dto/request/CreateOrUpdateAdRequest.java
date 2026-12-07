@@ -8,16 +8,14 @@ import jakarta.validation.constraints.Size;
 
 public class CreateOrUpdateAdRequest {
 
-    @NotBlank
-    @Size(min = 4, max = 32)
+    @Size(min = 4, max = 255)
     private String title;
 
     @Min(0)
     @Max(10000000)
     private Integer price;
 
-    @NotBlank
-    @Size(min = 8, max = 64)
+    @Size(max = 1000)
     private String description;
 
     public CreateOrUpdateAdRequest() {}

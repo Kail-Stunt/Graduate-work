@@ -14,4 +14,6 @@ public interface CommentRepository extends JpaRepository<Comment, Integer> {
     List<Comment> findByAd(Ad ad);
 
     long countByAd(Ad ad);
+
+    void deleteByAd(Ad ad);
 }
