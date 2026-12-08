@@ -48,11 +48,13 @@ public class SecurityConfig {
                         // Публичный просмотр объявлений и комментариев
                         .requestMatchers("/ads").permitAll()
                         .requestMatchers("/ads/**/comments").permitAll()
-                        .requestMatchers("/ads/{id}").permitAll()
 
-                        // Требует авторизации
+                        // Требует авторизации (конкретные пути до общих)
                         .requestMatchers("/ads/me").authenticated()
                         .requestMatchers("/users/me", "/users/me/image", "/users/set_password").authenticated()
+
+                        // Публичный просмотр отдельного объявления
+                        .requestMatchers("/ads/{id}").permitAll()
 
                         .anyRequest().authenticated()
                 )

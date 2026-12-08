@@ -1,5 +1,6 @@
 package service;
 
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import dto.request.CreateOrUpdateAdRequest;
@@ -10,6 +11,7 @@ import entity.Ad;
 import entity.User;
 import mapper.AdMapper;
 import repository.AdRepository;
+import repository.CommentRepository;
 import repository.UserRepository;
 
 import java.util.List;
@@ -21,12 +23,14 @@ public class AdService {
     private final UserRepository userRepository;
     private final ImageService imageService;
     private final AdMapper adMapper;
+    private final CommentRepository commentRepository;
 
-    public AdService(AdRepository adRepository, UserRepository userRepository, ImageService imageService, AdMapper adMapper) {
+    public AdService(AdRepository adRepository, UserRepository userRepository, ImageService imageService, AdMapper adMapper, CommentRepository commentRepository) {
         this.adRepository = adRepository;
         this.userRepository = userRepository;
         this.imageService = imageService;
         this.adMapper = adMapper;
+        this.commentRepository = commentRepository;
     }
 
     @PreAuthorize("permitAll()")
@@ -60,7 +64,7 @@ public class AdService {
                 .orElseThrow(() -> new RuntimeException("Ad not found"));
 
         if (!ad.getAuthor().getId().equals(author.getId())) {
-            throw new IllegalArgumentException("You can only update your own ads");
+            throw new AccessDeniedException("You can only update your own ads");
         }
 
         if (request.getTitle() != null) {
@@ -83,7 +87,7 @@ public class AdService {
                 .orElseThrow(() -> new RuntimeException("Ad not found"));
 
         if (!ad.getAuthor().getId().equals(author.getId())) {
-            throw new IllegalArgumentException("You can only update your own ad images");
+            throw new AccessDeniedException("You can only update your own ad images");
         }
 
         if (ad.getImage() != null) {
@@ -100,9 +104,10 @@ public class AdService {
                 .orElseThrow(() -> new RuntimeException("Ad not found"));
 
         if (!ad.getAuthor().getId().equals(author.getId())) {
-            throw new IllegalArgumentException("You can only delete your own ads");
+            throw new AccessDeniedException("You can only delete your own ads");
         }
 
+        commentRepository.deleteByAd(ad);
         adRepository.delete(ad);
     }
 

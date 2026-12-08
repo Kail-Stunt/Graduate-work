@@ -44,13 +44,11 @@ public class AdController {
         return ResponseEntity.ok(response);
     }
 
-    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping
     public ResponseEntity<AdResponse> addAd(
-            @RequestPart("properties") @Valid CreateOrUpdateAdRequest request,
-            @RequestPart("image") MultipartFile image) throws IOException {
+            @Valid @RequestBody CreateOrUpdateAdRequest request) {
         User currentUser = userService.getCurrentUser();
-        String imagePath = imageService.storeImage(image);
-        AdResponse response = adService.addAd(request, currentUser, imagePath);
+        AdResponse response = adService.addAd(request, currentUser, null);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
