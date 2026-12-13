@@ -10,9 +10,29 @@ import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Глобальный обработчик исключений для REST-контроллеров.
+ * <p>
+ * Перехватывает исключения и возвращает HTTP-статусы:
+ * <ul>
+ *   <li>403 — AccessDeniedException</li>
+ *   <li>400 — IllegalArgumentException</li>
+ *   <li>401 — RuntimeException</li>
+ *   <li>400 — Exception (общий)</li>
+ * </ul>
+ *
+ * @author Diplom Application
+ * @version 1.0
+ */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    /**
+     * Обрабатывает AccessDeniedException.
+     *
+     * @param e исключение доступа
+     * @responseClass 403 — Forbidden
+     */
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<Map<String, String>> handleAccessDenied(AccessDeniedException e) {
         Map<String, String> error = new HashMap<>();
@@ -20,6 +40,12 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(error);
     }
 
+    /**
+     * Обрабатывает IllegalArgumentException.
+     *
+     * @param e исключение валидации
+     * @responseClass 400 — Bad Request
+     */
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, String>> handleIllegalArgument(IllegalArgumentException e) {
         Map<String, String> error = new HashMap<>();
@@ -27,6 +53,12 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(error);
     }
 
+    /**
+     * Обрабатывает RuntimeException.
+     *
+     * @param e runtime-исключение
+     * @responseClass 401 — Unauthorized
+     */
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<Map<String, String>> handleRuntime(RuntimeException e) {
         Map<String, String> error = new HashMap<>();
@@ -34,6 +66,12 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(error);
     }
 
+    /**
+     * Обрабатывает общие исключения.
+     *
+     * @param e любое исключение
+     * @responseClass 400 — Bad Request
+     */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, String>> handleGeneral(Exception e) {
         Map<String, String> error = new HashMap<>();

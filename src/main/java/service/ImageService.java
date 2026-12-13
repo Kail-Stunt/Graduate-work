@@ -14,6 +14,15 @@ import java.nio.file.Paths;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * Сервис для управления загрузкой, хранением и удалением изображений.
+ * <p>
+ * Поддерживаемые форматы: JPEG, PNG, GIF, WebP.
+ * Изображения хранятся в файловой системе, в БД — только имя файла.
+ *
+ * @author Diplom Application
+ * @version 1.0
+ */
 @Service
 public class ImageService {
 
@@ -27,6 +36,12 @@ public class ImageService {
 
     private final Path fileStorageLocation;
 
+    /**
+     * Конструктор инициализирует директорию для хранения изображений.
+     *
+     * @param storagePath путь к директории для хранения (по умолчанию ./uploads)
+     * @throws RuntimeException если не удалось создать директорию
+     */
     public ImageService(@Value("${app.storage.path:./uploads}") String storagePath) {
         this.fileStorageLocation = Paths.get(storagePath).toAbsolutePath().normalize();
 
@@ -37,6 +52,21 @@ public class ImageService {
         }
     }
 
+    /**
+     * Сохраняет изображение в файловую систему.
+     * <p>
+     * Проверяет:
+     * <ul>
+     *   <li>Файл не пустой</li>
+     *   <li>ContentType разрешён (JPEG, PNG, GIF, WebP)</li>
+     *   <li>Расширение файла разрешено</li>
+     * </ul>
+     *
+     * @param file загружаемый файл
+     * @return уникальное имя сохранённого файла
+     * @throws IllegalArgumentException если файл не проходит валидацию
+     * @throws IOException если ошибка IO при сохранении
+     */
     public String storeImage(MultipartFile file) throws IOException {
         if (file.isEmpty()) {
             throw new IllegalArgumentException("File is empty");
@@ -65,6 +95,13 @@ public class ImageService {
         return fileName;
     }
 
+    /**
+     * Возвращает ресурс изображения по имени файла.
+     *
+     * @param imageName имя файла изображения
+     * @return Resource для чтения файла, или null если файл не найден
+     * @throws RuntimeException если ошибка чтения файла
+     */
     public Resource getResource(String imageName) {
         try {
             Path filePath = fileStorageLocation.resolve(imageName).normalize();
@@ -78,6 +115,12 @@ public class ImageService {
         return null;
     }
 
+    /**
+     * Удаляет изображение из файловой системы.
+     *
+     * @param imageName имя удаляемого файла
+     * @throws RuntimeException если ошибка IO при удалении
+     */
     public void deleteImage(String imageName) {
         if (imageName == null || imageName.isBlank()) {
             return;

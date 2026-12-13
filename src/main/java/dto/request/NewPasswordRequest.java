@@ -4,6 +4,12 @@ package dto.request;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+/**
+ * DTO для установки или смены пароля.
+ *
+ * @author Diplom Application
+ * @version 1.0
+ */
 public class NewPasswordRequest {
 
     @NotBlank

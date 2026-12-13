@@ -1,6 +1,12 @@
 
 package dto.response;
 
+/**
+ * DTO для ответа с информацией о комментарии.
+ *
+ * @author Diplom Application
+ * @version 1.0
+ */
 public class CommentResponse {
 
     private Integer pk;

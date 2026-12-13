@@ -6,9 +6,21 @@ import org.springframework.stereotype.Component;
 
 import java.time.ZoneOffset;
 
+/**
+ * Маппер для преобразования Comment-сущности в DTO-ответы.
+ *
+ * @author Diplom Application
+ * @version 1.0
+ */
 @Component
 public class CommentMapper {
 
+    /**
+     * Преобразует Comment в CommentResponse.
+     *
+     * @param comment сущность комментария
+     * @return DTO с информацией о комментарии
+     */
     public CommentResponse toResponse(Comment comment) {
         CommentResponse response = new CommentResponse();
         response.setPk(comment.getPk());

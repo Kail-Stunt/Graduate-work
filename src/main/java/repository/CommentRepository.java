@@ -8,6 +8,12 @@ import entity.Comment;
 
 import java.util.List;
 
+/**
+ * Репозиторий Spring Data JPA для работы с комментариями.
+ *
+ * @author Diplom Application
+ * @version 1.0
+ */
 @Repository
 public interface CommentRepository extends JpaRepository<Comment, Integer> {
 

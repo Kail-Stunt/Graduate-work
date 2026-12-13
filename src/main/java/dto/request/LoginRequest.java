@@ -4,6 +4,12 @@ package dto.request;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+/**
+ * DTO для запроса аутентификации.
+ *
+ * @author Diplom Application
+ * @version 1.0
+ */
 public class LoginRequest {
 
     @NotBlank

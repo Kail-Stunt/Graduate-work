@@ -16,6 +16,20 @@ import repository.UserRepository;
 
 import java.util.Optional;
 
+/**
+ * Сервис для управления пользователями.
+ * <p>
+ * Предоставляет бизнес-логику для:
+ * <ul>
+ *   <li>Регистрации новых пользователей</li>
+ *   <li>Управления профилем (обновление данных, аватар)</li>
+ *   <li>Управления паролем</li>
+ *   <li>Получения текущего пользователя из SecurityContext</li>
+ * </ul>
+ *
+ * @author Diplom Application
+ * @version 1.0
+ */
 @Service
 public class UserService {
 
@@ -23,12 +37,26 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final UserMapper userMapper;
 
+    /**
+     * Конструктор для Dependency Injection.
+     *
+     * @param userRepository репозиторий пользователей
+     * @param passwordEncoder encoder для хеширования паролей
+     * @param userMapper маппер User → DTO
+     */
     public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, UserMapper userMapper) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.userMapper = userMapper;
     }
 
+    /**
+     * Регистрирует нового пользователя с ролью USER.
+     *
+     * @param request DTO с данными пользователя
+     * @return зарегистрированный пользователь
+     * @throws IllegalArgumentException если username уже занят
+     */
     @PreAuthorize("permitAll()")
     public UserResponse register(RegisterRequest request) {
         if (userRepository.findByUsername(request.getUsername()).isPresent()) {
@@ -51,12 +79,23 @@ public class UserService {
         return userMapper.toResponse(saved);
     }
 
+    /**
+     * Возвращает профиль текущего пользователя.
+     *
+     * @responseClass 200 — данные профиля
+     */
     @PreAuthorize("isAuthenticated()")
     public UserResponse getUser() {
         User currentUser = getCurrentUser();
         return userMapper.toResponse(currentUser);
     }
 
+    /**
+     * Обновляет данные профиля текущего пользователя.
+     *
+     * @param request DTO с обновляемыми данными
+     * @return обновлённый профиль
+     */
     @PreAuthorize("isAuthenticated()")
     public UserResponse updateUser(UpdateUserRequest request) {
         User currentUser = getCurrentUser();
@@ -75,6 +114,11 @@ public class UserService {
         return userMapper.toResponse(saved);
     }
 
+    /**
+     * Обновляет аватар текущего пользователя.
+     *
+     * @param imagePath путь к изображению
+     */
     @PreAuthorize("isAuthenticated()")
     public void updateUserImage(String imagePath) {
         User currentUser = getCurrentUser();
@@ -82,6 +126,12 @@ public class UserService {
         userRepository.save(currentUser);
     }
 
+    /**
+     * Устанавливает или меняет пароль текущего пользователя.
+     *
+     * @param request DTO с текущим и новым паролем
+     * @throws IllegalArgumentException если текущий пароль неверный
+     */
     @PreAuthorize("isAuthenticated()")
     public void setPassword(NewPasswordRequest request) {
         User currentUser = getCurrentUser();
@@ -94,11 +144,23 @@ public class UserService {
         userRepository.save(currentUser);
     }
 
+    /**
+     * Возвращает пользователя по username.
+     *
+     * @param username имя пользователя
+     * @return Optional с пользователем или пустой Optional
+     */
     @PreAuthorize("permitAll()")
     public Optional<User> findByUsername(String username) {
         return userRepository.findByUsername(username);
     }
 
+    /**
+     * Возвращает текущего авторизованного пользователя из SecurityContext.
+     *
+     * @return пользователь
+     * @throws RuntimeException если пользователь не найден в базе
+     */
     @PreAuthorize("isAuthenticated()")
     public User getCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();

@@ -1,6 +1,12 @@
 
 package dto.response;
 
+/**
+ * DTO для ответа с данными профиля пользователя.
+ *
+ * @author Diplom Application
+ * @version 1.0
+ */
 public class UserResponse {
 
     private Integer id;
