@@ -6,6 +6,12 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+/**
+ * DTO для создания или обновления объявления.
+ *
+ * @author Diplom Application
+ * @version 1.0
+ */
 public class CreateOrUpdateAdRequest {
 
     @Size(min = 4, max = 255)

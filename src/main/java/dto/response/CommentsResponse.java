@@ -4,6 +4,12 @@ package dto.response;
 
 import java.util.List;
 
+/**
+ * DTO для ответа со списком комментариев и пагинацией.
+ *
+ * @author Diplom Application
+ * @version 1.0
+ */
 public class CommentsResponse {
 
     private Integer count;

@@ -5,6 +5,14 @@ import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 
+/**
+ * JPA-сущность комментария к объявлению.
+ * <p>
+ * Содержит текст комментария, время создания и ссылки на автора и объявление.
+ *
+ * @author Diplom Application
+ * @version 1.0
+ */
 @Entity
 @Table(name = "comment")
 public class Comment {

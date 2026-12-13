@@ -3,6 +3,12 @@ package dto.response;
 
 import java.util.List;
 
+/**
+ * DTO для ответа со списком объявлений и пагинацией.
+ *
+ * @author Diplom Application
+ * @version 1.0
+ */
 public class AdsResponse {
 
     private Integer count;

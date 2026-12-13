@@ -22,6 +22,20 @@ import repository.UserRepository;
 import java.util.Arrays;
 import java.util.List;
 
+/**
+ * Конфигурация Spring Security для настройки аутентификации и авторизации.
+ * <p>
+ * Использует:
+ * <ul>
+ *   <li>Basic Auth для аутентификации</li>
+ *   <li>Stateless сессии (без токенов)</li>
+ *   <li>BCrypt для хеширования паролей</li>
+ *   <li>@PreAuthorize для метод-уровневой авторизации</li>
+ * </ul>
+ *
+ * @author Diplom Application
+ * @version 1.0
+ */
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
@@ -29,10 +43,38 @@ public class SecurityConfig {
 
     private final UserRepository userRepository;
 
+    /**
+     * Конструктор для Dependency Injection.
+     *
+     * @param userRepository репозиторий для работы с пользователями
+     */
     public SecurityConfig(UserRepository userRepository) {
         this.userRepository = userRepository;
     }
 
+    /**
+     * Настраивает SecurityFilterChain с правилами доступа.
+     * <p>
+     * Публичные эндпоинты (без авторизации):
+     * <ul>
+     *   <li>/register — регистрация пользователя</li>
+     *   <li>/login — аутентификация</li>
+     *   <li>/ads — список всех объявлений</li>
+     *   <li>/ads/{id} — просмотр объявления</li>
+     *   <li>/ads/{adId}/comments — список комментариев</li>
+     * </ul>
+     * <p>
+     * Защищённые эндпоинты (требуется авторизация):
+     * <ul>
+     *   <li>/ads/me — мои объявления</li>
+     *   <li>/users/me — профиль пользователя</li>
+     *   <li>/users/set_password — смена пароля</li>
+     * </ul>
+     *
+     * @param http HttpSecurity для настройки
+     * @return настроенная SecurityFilterChain
+     * @throws Exception если ошибка конфигурации
+     */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
@@ -64,17 +106,32 @@ public class SecurityConfig {
         return http.build();
     }
 
+    /**
+     * Настраивает UserDetailsService для загрузки пользователей из базы данных.
+     *
+     * @return UserDetailsService с кастомной реализацией
+     */
     @Bean
     public UserDetailsService userDetailsService() {
         return username -> userRepository.findByUsername(username)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found with username: " + username));
     }
 
+    /**
+     * Настраивает PasswordEncoder для хеширования паролей с помощью BCrypt.
+     *
+     * @return BCryptPasswordEncoder
+     */
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
+    /**
+     * Настраивает AuthenticationProvider для аутентификации пользователей.
+     *
+     * @return DaoAuthenticationProvider
+     */
     @Bean
     public AuthenticationProvider authenticationProvider() {
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
@@ -83,12 +140,29 @@ public class SecurityConfig {
         return provider;
     }
 
+    /**
+     * Предоставляет AuthenticationManager для обработки аутентификации.
+     *
+     * @param config конфигурация аутентификации
+     * @return AuthenticationManager
+     * @throws Exception если ошибка получения менеджера
+     */
     @Bean
     public AuthenticationManager authenticationManager(
             org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration config) throws Exception {
         return config.getAuthenticationManager();
     }
 
+    /**
+     * Настраивает CORS для поддержки кросс-доменных запросов.
+     *
+     * @return CorsConfigurationSource
+     */
+    /**
+     * Настраивает CORS для поддержки кросс-доменных запросов.
+     *
+     * @return CorsConfigurationSource
+     */
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();

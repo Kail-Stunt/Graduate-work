@@ -16,6 +16,19 @@ import repository.UserRepository;
 
 import java.util.List;
 
+/**
+ * Сервис для управления объявлениями.
+ * <p>
+ * Предоставляет бизнес-логику для:
+ * <ul>
+ *   <li>Создания, обновления и удаления объявлений</li>
+ *   <li>Получения списка объявлений</li>
+ *   <li>Проверки прав доступа (автор может редактировать/удалять)</li>
+ * </ul>
+ *
+ * @author Diplom Application
+ * @version 1.0
+ */
 @Service
 public class AdService {
 
@@ -25,6 +38,15 @@ public class AdService {
     private final AdMapper adMapper;
     private final CommentRepository commentRepository;
 
+    /**
+     * Конструктор для Dependency Injection.
+     *
+     * @param adRepository репозиторий объявлений
+     * @param userRepository репозиторий пользователей
+     * @param imageService сервис для работы с изображениями
+     * @param adMapper маппер Ad → DTO
+     * @param commentRepository репозиторий комментариев
+     */
     public AdService(AdRepository adRepository, UserRepository userRepository, ImageService imageService, AdMapper adMapper, CommentRepository commentRepository) {
         this.adRepository = adRepository;
         this.userRepository = userRepository;
@@ -33,6 +55,11 @@ public class AdService {
         this.commentRepository = commentRepository;
     }
 
+    /**
+     * Возвращает список всех объявлений с пагинацией.
+     *
+     * @responseClass 200 — список объявлений и общее количество
+     */
     @PreAuthorize("permitAll()")
     public AdsResponse getAllAds() {
         List<Ad> ads = adRepository.findAll();
@@ -45,6 +72,14 @@ public class AdService {
         return response;
     }
 
+    /**
+     * Создаёт новое объявление для автора.
+     *
+     * @param request DTO с данными объявления
+     * @param author автор объявления
+     * @param imagePath путь к изображению (или null)
+     * @return созданное объявление в формате DTO
+     */
     @PreAuthorize("isAuthenticated()")
     public AdResponse addAd(CreateOrUpdateAdRequest request, User author, String imagePath) {
         Ad ad = new Ad();
@@ -58,6 +93,16 @@ public class AdService {
         return adMapper.toAdResponse(saved);
     }
 
+    /**
+     * Обновляет объявление, если пользователь является автором.
+     *
+     * @param adId ID объявления
+     * @param request DTO с обновляемыми данными
+     * @param author текущий пользователь
+     * @return обновлённое объявление
+     * @throws AccessDeniedException если пользователь не является автором
+     * @throws RuntimeException если объявление не найдено
+     */
     @PreAuthorize("isAuthenticated()")
     public AdResponse updateAd(Integer adId, CreateOrUpdateAdRequest request, User author) {
         Ad ad = adRepository.findById(adId)
@@ -81,6 +126,15 @@ public class AdService {
         return adMapper.toAdResponse(saved);
     }
 
+    /**
+     * Обновляет изображение объявления, если пользователь является автором.
+     *
+     * @param adId ID объявления
+     * @param imagePath путь к новому изображению
+     * @param author текущий пользователь
+     * @throws AccessDeniedException если пользователь не является автором
+     * @throws RuntimeException если объявление не найдено
+     */
     @PreAuthorize("isAuthenticated()")
     public void updateAdImage(Integer adId, String imagePath, User author) {
         Ad ad = adRepository.findById(adId)
@@ -98,6 +152,14 @@ public class AdService {
         adRepository.save(ad);
     }
 
+    /**
+     * Удаляет объявление и все связанные комментарии, если пользователь является автором.
+     *
+     * @param adId ID объявления
+     * @param author текущий пользователь
+     * @throws AccessDeniedException если пользователь не является автором
+     * @throws RuntimeException если объявление не найдено
+     */
     @PreAuthorize("isAuthenticated()")
     public void removeAd(Integer adId, User author) {
         Ad ad = adRepository.findById(adId)
@@ -111,6 +173,13 @@ public class AdService {
         adRepository.delete(ad);
     }
 
+    /**
+     * Возвращает объявление по ID с подробной информацией об авторе.
+     *
+     * @param adId ID объявления
+     * @return подробная информация об объявлении
+     * @throws RuntimeException если объявление не найдено
+     */
     @PreAuthorize("permitAll()")
     public ExtendedAdResponse getAd(Integer adId) {
         Ad ad = adRepository.findById(adId)
@@ -118,6 +187,12 @@ public class AdService {
         return adMapper.toExtendedResponse(ad);
     }
 
+    /**
+     * Возвращает все объявления пользователя.
+     *
+     * @param user пользователь
+     * @return список объявлений пользователя
+     */
     @PreAuthorize("isAuthenticated()")
     public AdsResponse getAdsByUser(User user) {
         List<Ad> ads = adRepository.findByAuthor(user);
@@ -130,6 +205,13 @@ public class AdService {
         return response;
     }
 
+    /**
+     * Возвращает объявление по ID (без подробной информации об авторе).
+     *
+     * @param adId ID объявления
+     * @return объявление или исключение если не найдено
+     * @throws RuntimeException если объявление не найдено
+     */
     @PreAuthorize("permitAll()")
     public Ad getAdById(Integer adId) {
         return adRepository.findById(adId)

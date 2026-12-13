@@ -8,6 +8,12 @@ import entity.User;
 
 import java.util.List;
 
+/**
+ * Репозиторий Spring Data JPA для работы с объявлениями.
+ *
+ * @author Diplom Application
+ * @version 1.0
+ */
 @Repository
 public interface AdRepository extends JpaRepository<Ad, Integer> {
 

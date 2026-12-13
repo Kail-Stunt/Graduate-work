@@ -3,6 +3,15 @@ package entity;
 
 import jakarta.persistence.*;
 
+/**
+ * JPA-сущность объявления.
+ * <p>
+ * Содержит информацию об объявлении: название, описание, цена, изображение,
+ * а также ссылку на автора (User) и список комментариев.
+ *
+ * @author Diplom Application
+ * @version 1.0
+ */
 @Entity
 @Table(name = "ad")
 public class Ad {

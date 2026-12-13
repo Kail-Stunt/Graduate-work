@@ -7,6 +7,12 @@ import entity.User;
 
 import java.util.Optional;
 
+/**
+ * Репозиторий Spring Data JPA для работы с пользователями.
+ *
+ * @author Diplom Application
+ * @version 1.0
+ */
 @Repository
 public interface UserRepository extends JpaRepository<User, Integer> {
 

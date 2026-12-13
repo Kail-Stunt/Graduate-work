@@ -4,6 +4,12 @@ package dto.request;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+/**
+ * DTO для обновления данных пользователя.
+ *
+ * @author Diplom Application
+ * @version 1.0
+ */
 public class UpdateUserRequest {
 
     @Size(min = 1, max = 100)

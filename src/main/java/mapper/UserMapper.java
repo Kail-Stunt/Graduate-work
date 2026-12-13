@@ -4,9 +4,21 @@ import dto.response.UserResponse;
 import entity.User;
 import org.springframework.stereotype.Component;
 
+/**
+ * Маппер для преобразования User-сущности в DTO-ответы.
+ *
+ * @author Diplom Application
+ * @version 1.0
+ */
 @Component
 public class UserMapper {
 
+    /**
+     * Преобразует User в UserResponse.
+     *
+     * @param user сущность пользователя
+     * @return DTO с данными профиля
+     */
     public UserResponse toResponse(User user) {
         UserResponse response = new UserResponse();
         response.setId(user.getId());

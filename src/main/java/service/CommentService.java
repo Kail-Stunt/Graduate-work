@@ -16,6 +16,19 @@ import repository.CommentRepository;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * Сервис для управления комментариями к объявлениям.
+ * <p>
+ * Предоставляет бизнес-логику для:
+ * <ul>
+ *   <li>Добавления комментариев к объявлениям</li>
+ *   <li>Получения списка комментариев</li>
+ *   <li>Обновления и удаления комментариев (только автором)</li>
+ * </ul>
+ *
+ * @author Diplom Application
+ * @version 1.0
+ */
 @Service
 public class CommentService {
 
@@ -23,12 +36,25 @@ public class CommentService {
     private final AdRepository adRepository;
     private final CommentMapper commentMapper;
 
+    /**
+     * Конструктор для Dependency Injection.
+     *
+     * @param commentRepository репозиторий комментариев
+     * @param adRepository репозиторий объявлений
+     * @param commentMapper маппер Comment → DTO
+     */
     public CommentService(CommentRepository commentRepository, AdRepository adRepository, CommentMapper commentMapper) {
         this.commentRepository = commentRepository;
         this.adRepository = adRepository;
         this.commentMapper = commentMapper;
     }
 
+    /**
+     * Возвращает список комментариев к объявлению.
+     *
+     * @param adId ID объявления
+     * @return список комментариев с общим количеством
+     */
     @PreAuthorize("permitAll()")
     public CommentsResponse getComments(Integer adId) {
         Ad ad = adRepository.findById(adId)
@@ -45,6 +71,15 @@ public class CommentService {
         return response;
     }
 
+    /**
+     * Добавляет комментарий к объявлению авторизованным пользователем.
+     *
+     * @param adId ID объявления
+     * @param request DTO с текстом комментария
+     * @param author текущий пользователь
+     * @return созданный комментарий
+     * @throws RuntimeException если объявление не найдено
+     */
     @PreAuthorize("isAuthenticated()")
     public CommentResponse addComment(Integer adId, CreateOrUpdateCommentRequest request, User author) {
         Ad ad = adRepository.findById(adId)
@@ -60,6 +95,15 @@ public class CommentService {
         return commentMapper.toResponse(saved);
     }
 
+    /**
+     * Удаляет комментарий, если пользователь является автором.
+     *
+     * @param adId ID объявления
+     * @param commentId ID комментария
+     * @param author текущий пользователь
+     * @throws AccessDeniedException если пользователь не является автором
+     * @throws RuntimeException если комментарий или объявление не найдены
+     */
     @PreAuthorize("isAuthenticated()")
     public void deleteComment(Integer adId, Integer commentId, User author) {
         Comment comment = commentRepository.findById(commentId)
@@ -76,6 +120,17 @@ public class CommentService {
         commentRepository.delete(comment);
     }
 
+    /**
+     * Обновляет комментарий, если пользователь является автором.
+     *
+     * @param adId ID объявления
+     * @param commentId ID комментария
+     * @param request DTO с обновлённым текстом
+     * @param author текущий пользователь
+     * @return обновлённый комментарий
+     * @throws AccessDeniedException если пользователь не является автором
+     * @throws RuntimeException если комментарий или объявление не найдены
+     */
     @PreAuthorize("isAuthenticated()")
     public CommentResponse updateComment(Integer adId, Integer commentId, CreateOrUpdateCommentRequest request, User author) {
         Comment comment = commentRepository.findById(commentId)

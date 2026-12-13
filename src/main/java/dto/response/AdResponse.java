@@ -1,6 +1,12 @@
 
 package dto.response;
 
+/**
+ * DTO для ответа с основной информацией об объявлении.
+ *
+ * @author Diplom Application
+ * @version 1.0
+ */
 public class AdResponse {
 
     private Integer pk;

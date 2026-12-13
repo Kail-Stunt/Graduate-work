@@ -9,6 +9,15 @@ import org.springframework.security.core.userdetails.UserDetails;
 import java.util.Collection;
 import java.util.List;
 
+/**
+ * JPA-сущность пользователя приложения.
+ * <p>
+ * Реализует UserDetails для интеграции со Spring Security.
+ * Хранит данные: username, password, firstName, lastName, phone, role, image.
+ *
+ * @author Diplom Application
+ * @version 1.0
+ */
 @Entity
 @Table(name = "app_user")
 public class User implements UserDetails {
@@ -34,8 +43,23 @@ public class User implements UserDetails {
 
     private String image;
 
+    /**
+     * Конструктор по умолчанию для JPA.
+     */
     public User() {}
 
+    /**
+     * Полный конструктор для создания пользователя.
+     *
+     * @param id ID пользователя
+     * @param username имя пользователя
+     * @param password пароль
+     * @param firstName имя
+     * @param lastName фамилия
+     * @param phone телефон
+     * @param role роль пользователя
+     * @param image путь к аватару
+     */
     public User(Integer id, String username, String password, String firstName, String lastName, String phone, UserRole role, String image) {
         this.id = id;
         this.username = username;
