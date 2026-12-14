@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -76,7 +77,8 @@ public class SecurityConfig {
      * @throws Exception если ошибка конфигурации
      */
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http,
+                                                   AuthenticationManager authenticationManager) throws Exception {
         http
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(csrf -> csrf.disable())
@@ -86,10 +88,13 @@ public class SecurityConfig {
                         .requestMatchers("/login").permitAll()
                         .requestMatchers("/v3/api-docs/**").permitAll()
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html").permitAll()
+                        .requestMatchers("/api/images").permitAll()
+                        .requestMatchers("/images/**").permitAll()
 
                         // Публичный просмотр объявлений и комментариев
-                        .requestMatchers("/ads").permitAll()
-                        .requestMatchers("/ads/**/comments").permitAll()
+                        .requestMatchers("GET", "/ads").permitAll()
+                        .requestMatchers("POST", "/ads").authenticated()
+                        .requestMatchers("/ads/{adId}/comments").permitAll()
 
                         // Требует авторизации (конкретные пути до общих)
                         .requestMatchers("/ads/me").authenticated()
@@ -101,7 +106,8 @@ public class SecurityConfig {
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .httpBasic(httpBasic -> httpBasic.realmName("diplom"));
+                .httpBasic(httpBasic -> httpBasic.realmName("diplom"))
+                .authenticationProvider(authenticationProvider());
 
         return http.build();
     }
@@ -153,11 +159,6 @@ public class SecurityConfig {
         return config.getAuthenticationManager();
     }
 
-    /**
-     * Настраивает CORS для поддержки кросс-доменных запросов.
-     *
-     * @return CorsConfigurationSource
-     */
     /**
      * Настраивает CORS для поддержки кросс-доменных запросов.
      *

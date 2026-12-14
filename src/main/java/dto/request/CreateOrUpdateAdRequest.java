@@ -14,6 +14,7 @@ import jakarta.validation.constraints.Size;
  */
 public class CreateOrUpdateAdRequest {
 
+    @NotBlank
     @Size(min = 4, max = 255)
     private String title;
 
