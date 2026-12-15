@@ -26,7 +26,7 @@ import service.UserService;
  * @version 1.0
  */
 @RestController
-@RequestMapping("/ads/{adId}/comments")
+@RequestMapping("/ads/{id}/comments")
 public class CommentController {
 
     private final CommentService commentService;
@@ -46,52 +46,52 @@ public class CommentController {
     /**
      * Возвращает список комментариев к объявлению.
      *
-     * @param adId ID объявления
+     * @param id ID объявления
      * @responseClass 200 — список комментариев
      */
     @GetMapping
-    public ResponseEntity<CommentsResponse> getComments(@PathVariable Integer adId) {
-        CommentsResponse response = commentService.getComments(adId);
+    public ResponseEntity<CommentsResponse> getComments(@PathVariable Integer id) {
+        CommentsResponse response = commentService.getComments(id);
         return ResponseEntity.ok(response);
     }
 
     /**
      * Добавляет комментарий к объявлению авторизованным пользователем.
      *
-     * @param adId ID объявления
+     * @param id ID объявления
      * @param request DTO с текстом комментария
      * @responseClass 200 — созданный комментарий
      */
     @PostMapping
     public ResponseEntity<CommentResponse> addComment(
-            @PathVariable Integer adId,
+            @PathVariable Integer id,
             @Valid @RequestBody CreateOrUpdateCommentRequest request) {
         User currentUser = userService.getCurrentUser();
-        CommentResponse response = commentService.addComment(adId, request, currentUser);
+        CommentResponse response = commentService.addComment(id, request, currentUser);
         return ResponseEntity.ok(response);
     }
 
     /**
      * Удаляет комментарий текущего пользователя.
      *
-     * @param adId ID объявления
+     * @param id ID объявления
      * @param commentId ID комментария
      * @responseClass 204 — комментарий успешно удалён
      * @responseClass 403 — пользователь не является автором комментария
      */
     @DeleteMapping("/{commentId}")
     public ResponseEntity<Void> deleteComment(
-            @PathVariable Integer adId,
+            @PathVariable Integer id,
             @PathVariable Integer commentId) {
         User currentUser = userService.getCurrentUser();
-        commentService.deleteComment(adId, commentId, currentUser);
+        commentService.deleteComment(id, commentId, currentUser);
         return ResponseEntity.noContent().build();
     }
 
     /**
      * Обновляет комментарий текущего пользователя.
      *
-     * @param adId ID объявления
+     * @param id ID объявления
      * @param commentId ID комментария
      * @param request DTO с обновлённым текстом
      * @responseClass 200 — обновлённый комментарий
@@ -99,11 +99,11 @@ public class CommentController {
      */
     @PatchMapping("/{commentId}")
     public ResponseEntity<CommentResponse> updateComment(
-            @PathVariable Integer adId,
+            @PathVariable Integer id,
             @PathVariable Integer commentId,
             @Valid @RequestBody CreateOrUpdateCommentRequest request) {
         User currentUser = userService.getCurrentUser();
-        CommentResponse response = commentService.updateComment(adId, commentId, request, currentUser);
+        CommentResponse response = commentService.updateComment(id, commentId, request, currentUser);
         return ResponseEntity.ok(response);
     }
 }
