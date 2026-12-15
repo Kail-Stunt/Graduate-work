@@ -28,25 +28,46 @@ https://github.com/Kail-Stunt/Graduate-work/pull/1
 Архитектура проекта
 
 src/main/java/
-├── config/          — SecurityConfig, WebMvcConfig, MultipartConfig
-├── controller/      — REST контроллеры (Ad, Comment, User, Login, Register, Image)
-├── dto/
-│   ├── request/     — DTO для входящих запросов
-│   └── response/    — DTO для ответов
-├── entity/          — JPA-сущности (User, Ad, Comment, UserRole)
-├── exception/       — GlobalExceptionHandler (глобальная обработка ошибок)
-├── mapper/          — Маппинги Entity → DTO (AdMapper, CommentMapper, UserMapper)
-├── repository/      — Spring Data JPA интерфейсы
-├── service/         — Бизнес-логика (AdService, CommentService, UserService, ImageService)
-└── org/example/diplom/
-    └── DiplomApplication.java — @SpringBootApplication
 
-    Ключевые особенности реализации
+├── config/          — SecurityConfig, WebMvcConfig, MultipartConfig
+
+├── controller/      — REST контроллеры (Ad, Comment, User, Login, Register, Image)
+
+├── dto/
+
+│   ├── request/     — DTO для входящих запросов
+
+│   └── response/    — DTO для ответов
+
+├── entity/          — JPA-сущности (User, Ad, Comment, UserRole)
+
+├── exception/       — GlobalExceptionHandler (глобальная обработка ошибок)
+
+├── mapper/          — Маппинги Entity → DTO (AdMapper, CommentMapper, UserMapper)
+
+├── repository/      — Spring Data JPA интерфейсы
+
+├── service/         — Бизнес-логика (AdService, CommentService, UserService, ImageService)
+
+└── org/example/diplom/
+
+    └── DiplomApplication.java — @SpringBootApplication
+    
+
+Ключевые особенности реализации
 
 Аутентификация: Spring Security + Basic Auth + AuthenticationManager + BCryptPasswordEncoder
+
 Авторизация: @PreAuthorize на уровне сервис-методов
+
 Обработка ошибок: @RestControllerAdvice → возвращает 400, 401, 403, 404
+
 Хранение изображений: файловая система, в БД — только filename
+
 CORS: разрешены все origins, все методы
+
 Сессия: stateless (без токенов, каждый запрос содержит Authorization header)
+
 Тесты: H2 in-memory, ddl-auto: create-drop, TestRestTemplate, уникальные юзернеймы для изоляции
+
+
