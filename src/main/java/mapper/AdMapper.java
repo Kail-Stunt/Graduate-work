@@ -24,7 +24,7 @@ public class AdMapper {
         AdResponse response = new AdResponse();
         response.setPk(ad.getPk());
         response.setAuthor(ad.getAuthor().getId());
-        response.setImage(ad.getImage());
+        response.setImage(addSlash(ad.getImage()));
         response.setPrice(ad.getPrice());
         response.setTitle(ad.getTitle());
         return response;
@@ -43,10 +43,17 @@ public class AdMapper {
         response.setAuthorLastName(ad.getAuthor().getLastName());
         response.setDescription(ad.getDescription());
         response.setEmail(ad.getAuthor().getUsername());
-        response.setImage(ad.getImage());
+        response.setImage(addSlash(ad.getImage()));
         response.setPhone(ad.getAuthor().getPhone());
         response.setPrice(ad.getPrice());
         response.setTitle(ad.getTitle());
         return response;
+    }
+
+    private String addSlash(String image) {
+        if (image == null || image.isBlank()) {
+            return null;
+        }
+        return image.startsWith("/") ? image : "/" + image;
     }
 }

@@ -43,10 +43,11 @@ public class ImageService {
      * @throws RuntimeException если не удалось создать директорию
      */
     public ImageService(@Value("${app.storage.path:./uploads}") String storagePath) {
-        this.fileStorageLocation = Paths.get(storagePath).toAbsolutePath().normalize();
+        Path path = Paths.get(storagePath).toAbsolutePath().normalize();
+        this.fileStorageLocation = path;
 
         try {
-            Files.createDirectories(fileStorageLocation);
+            Files.createDirectories(path);
         } catch (IOException e) {
             throw new RuntimeException("Could not create upload directory", e);
         }

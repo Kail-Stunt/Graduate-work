@@ -27,7 +27,14 @@ public class UserMapper {
         response.setLastName(user.getLastName());
         response.setPhone(user.getPhone());
         response.setRole(user.getRole() != null ? user.getRole().name() : null);
-        response.setImage(user.getImage());
+        response.setImage(addSlash(user.getImage()));
         return response;
+    }
+
+    private String addSlash(String image) {
+        if (image == null || image.isBlank()) {
+            return null;
+        }
+        return image.startsWith("/") ? image : "/" + image;
     }
 }

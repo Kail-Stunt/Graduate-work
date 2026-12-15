@@ -1,6 +1,7 @@
 package controller;
 
 import jakarta.validation.Valid;
+import org.springframework.core.io.Resource;
 import org.springframework.http.MediaType;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -79,14 +80,17 @@ public class AdController {
      * Создаёт новое объявление для авторизованного пользователя.
      *
      * @param request DTO с данными объявления (title, price, description)
+     * @param image изображение объявления
      * @responseClass 201 — созданное объявление
      * @responseClass 400 — ошибка валидации
      */
-    @PostMapping
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<AdResponse> addAd(
-            @Valid @RequestBody CreateOrUpdateAdRequest request) {
+            @RequestPart("properties") @Valid CreateOrUpdateAdRequest request,
+            @RequestPart(value = "image", required = false) MultipartFile image) throws IOException {
         User currentUser = userService.getCurrentUser();
-        AdResponse response = adService.addAd(request, currentUser, null);
+        String imagePath = image != null ? imageService.storeImage(image) : null;
+        AdResponse response = adService.addAd(request, currentUser, imagePath);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
@@ -142,10 +146,15 @@ public class AdController {
      * @responseClass 400 — неверный тип файла
      */
     @PatchMapping(value = "/{id}/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<Void> updateImage(@PathVariable Integer id, @RequestPart("image") MultipartFile image) throws IOException {
+    public ResponseEntity<Resource> updateImage(
+            @PathVariable Integer id,
+            @RequestPart("image") MultipartFile image) throws IOException {
         User currentUser = userService.getCurrentUser();
         String imagePath = imageService.storeImage(image);
         adService.updateAdImage(id, imagePath, currentUser);
-        return ResponseEntity.ok().build();
+        Resource resource = imageService.getResource(imagePath);
+        return ResponseEntity.ok()
+                .contentType(MediaType.IMAGE_JPEG)
+                .body(resource);
     }
 }

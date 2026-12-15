@@ -90,8 +90,10 @@ public class SecurityConfig {
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .requestMatchers("/api/images").permitAll()
                         .requestMatchers("/images/**").permitAll()
+                        .requestMatchers("/uploads/**").permitAll()
+                        .requestMatchers("/api/images/**").permitAll()
 
-                        // Публичный просмотр объявлений и комментариев
+                        // Публичный просмотр объявлений и создание
                         .requestMatchers("GET", "/ads").permitAll()
                         .requestMatchers("POST", "/ads").authenticated()
                         .requestMatchers("/ads/{adId}/comments").permitAll()
@@ -102,6 +104,9 @@ public class SecurityConfig {
 
                         // Публичный просмотр отдельного объявления
                         .requestMatchers("/ads/{id}").permitAll()
+
+                        // Все GET запросы — публичные
+                        .requestMatchers("GET", "/**").permitAll()
 
                         .anyRequest().authenticated()
                 )
