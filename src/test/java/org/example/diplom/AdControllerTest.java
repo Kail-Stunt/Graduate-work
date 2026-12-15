@@ -3,12 +3,24 @@ package org.example.diplom;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.*;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
+
+import java.io.IOException;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class AdControllerTest extends BaseIntegrationTest {
 
     private Integer createdAdId;
+
+    // Minimal valid JPEG file (1x1 pixel)
+    private static final byte[] DUMMY_JPEG = {
+        (byte)0xFF, (byte)0xD8, (byte)0xFF, (byte)0xE0, (byte)0x00, (byte)0x10,
+        (byte)0x4A, (byte)0x46, (byte)0x49, (byte)0x46, (byte)0x00, (byte)0x01,
+        (byte)0x01, (byte)0x00, (byte)0x00, (byte)0x01, (byte)0x00, (byte)0x01,
+        (byte)0x00, (byte)0x00, (byte)0xFF, (byte)0xD9
+    };
 
     @BeforeEach
     void setUp() {
@@ -27,30 +39,54 @@ class AdControllerTest extends BaseIntegrationTest {
     }
 
     @Test
-    void addAd_shouldCreateAd() {
-        String title = "Test Ad Title";
-        Integer price = 1000;
-        String description = "Test description text";
+    void addAd_shouldCreateAdWithMultipart() throws IOException {
+        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+        String propertiesJson = "{\"title\":\"Test Ad Title\",\"price\":1000,\"description\":\"Test description text\"}";
+        
+        // Send properties with application/json content-type
+        HttpHeaders propertiesHeaders = new HttpHeaders();
+        propertiesHeaders.setContentType(MediaType.APPLICATION_JSON);
+        body.add("properties", new HttpEntity<>(propertiesJson.getBytes(), propertiesHeaders));
+        
+        // Add a valid JPEG file
+        body.add("image", new org.springframework.core.io.ByteArrayResource(DUMMY_JPEG) {
+            @Override
+            public String getFilename() {
+                return "test.jpg";
+            }
+        });
 
-        HttpHeaders headers = createAuthHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
+        HttpHeaders headers = new HttpHeaders();
+        headers.putAll(createAuthHeaders());
+        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
 
-        String body = """
-                {
-                    "title": "%s",
-                    "price": %d,
-                    "description": "%s"
-                }
-                """.formatted(title, price, description);
-
-        HttpEntity<String> request = new HttpEntity<>(body, headers);
+        HttpEntity<MultiValueMap<String, Object>> request = new HttpEntity<>(body, headers);
+        
         ResponseEntity<String> response = restTemplate.exchange("/ads", HttpMethod.POST, request, String.class);
-
+        System.out.println("ADD_AD_RESPONSE: " + response.getBody());
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
-        assertThat(response.getBody()).contains(title);
-        assertThat(response.getBody()).contains(String.valueOf(price));
+        assertThat(response.getBody()).contains("Test Ad Title");
+        assertThat(response.getBody()).contains("1000");
 
         createdAdId = extractId(response.getBody());
+        assertThat(createdAdId).isNotNull();
+    }
+
+    @Test
+    void addAd_shouldReturnBadRequestForInvalidData() {
+        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+        // title too short (less than 4 chars)
+        String propertiesJson = "{\"title\":\"Ab\",\"price\":1000,\"description\":\"Test description\"}";
+        body.add("properties", propertiesJson);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.putAll(createAuthHeaders());
+        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
+
+        HttpEntity<MultiValueMap<String, Object>> request = new HttpEntity<>(body, headers);
+        ResponseEntity<String> response = restTemplate.exchange("/ads", HttpMethod.POST, request, String.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
     }
 
     @Test
@@ -74,12 +110,7 @@ class AdControllerTest extends BaseIntegrationTest {
         HttpHeaders headers = createAuthHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
 
-        String body = """
-                {
-                    "title": "%s",
-                    "price": %d
-                }
-                """.formatted(newTitle, newPrice);
+        String body = String.format("{\"title\":\"%s\",\"price\":%d}", newTitle, newPrice);
 
         HttpEntity<String> request = new HttpEntity<>(body, headers);
         ResponseEntity<String> response = restTemplate.exchange("/ads/" + createdAdId, HttpMethod.PATCH, request, String.class);
@@ -130,18 +161,25 @@ class AdControllerTest extends BaseIntegrationTest {
     }
 
     private int createTestAd() {
-        HttpHeaders headers = createAuthHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
+        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+        String propertiesJson = "{\"title\":\"Test Ad\",\"price\":1000,\"description\":\"Test description\"}";
+        
+        HttpHeaders propertiesHeaders = new HttpHeaders();
+        propertiesHeaders.setContentType(MediaType.APPLICATION_JSON);
+        body.add("properties", new HttpEntity<>(propertiesJson.getBytes(), propertiesHeaders));
+        
+        body.add("image", new org.springframework.core.io.ByteArrayResource(DUMMY_JPEG) {
+            @Override
+            public String getFilename() {
+                return "test.jpg";
+            }
+        });
 
-        String body = """
-                {
-                    "title": "Test Ad",
-                    "price": 1000,
-                    "description": "Test description"
-                }
-                """;
+        HttpHeaders headers = new HttpHeaders();
+        headers.putAll(createAuthHeaders());
+        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
 
-        HttpEntity<String> request = new HttpEntity<>(body, headers);
+        HttpEntity<MultiValueMap<String, Object>> request = new HttpEntity<>(body, headers);
         ResponseEntity<String> response = restTemplate.exchange("/ads", HttpMethod.POST, request, String.class);
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
 

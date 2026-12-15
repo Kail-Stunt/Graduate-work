@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="GigaCodeAgentSettings">
+    <option name="autoApproveEdits" value="true" />
+    <option name="autoApprovedCommands">
+      <list>
+        <Execute>
+          <option name="pattern" value="C:UsersZDownloadsGraduate-workapache-maven-3.9.6binmvn.cmd clean *" />
+        </Execute>
+      </list>
+    </option>
+    <option name="autoApprovedReads">
+      <list>
+        <Read>
+          <option name="pattern" value="/tmp/example-for-graduate-work/*" />
+        </Read>
+      </list>
+    </option>
+  </component>
+</project>

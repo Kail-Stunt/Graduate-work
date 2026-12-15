@@ -14,7 +14,7 @@ class RegisterControllerTest extends BaseIntegrationTest {
 
         String body = """
                 {
-                    "username": "newuser",
+                    "username": "newuser_test",
                     "password": "password123",
                     "firstName": "John",
                     "lastName": "Doe",
@@ -26,28 +26,29 @@ class RegisterControllerTest extends BaseIntegrationTest {
         ResponseEntity<String> response = restTemplate.postForEntity("/register", request, String.class);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
-        assertThat(response.getBody()).contains("id");
-        assertThat(response.getBody()).contains("newuser");
+        assertThat(response.getBody()).contains("newuser_test");
+        assertThat(response.getBody()).contains("John");
     }
 
     @Test
     void register_duplicateUsername_shouldReturnBadRequest() {
-        registerUser();
-
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
 
         String body = """
                 {
-                    "username": "%s",
+                    "username": "newuser_test",
                     "password": "password123",
-                    "firstName": "Another",
-                    "lastName": "User",
+                    "firstName": "John",
+                    "lastName": "Doe",
                     "phone": "+7 999 123-45-67"
                 }
-                """.formatted(testUsername);
+                """;
 
         HttpEntity<String> request = new HttpEntity<>(body, headers);
+        restTemplate.postForEntity("/register", request, String.class);
+
+        // Try to register same username again
         ResponseEntity<String> response = restTemplate.postForEntity("/register", request, String.class);
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
@@ -58,13 +59,33 @@ class RegisterControllerTest extends BaseIntegrationTest {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
 
+        // username too short (less than 4 chars)
         String body = """
                 {
                     "username": "ab",
-                    "password": "short",
-                    "firstName": "",
-                    "lastName": "",
-                    "phone": "invalid"
+                    "password": "password123",
+                    "firstName": "John",
+                    "lastName": "Doe",
+                    "phone": "+7 999 123-45-67"
+                }
+                """;
+
+        HttpEntity<String> request = new HttpEntity<>(body, headers);
+        ResponseEntity<String> response = restTemplate.postForEntity("/register", request, String.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void register_missingFields_shouldReturnBadRequest() {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+
+        // Missing firstName and lastName
+        String body = """
+                {
+                    "username": "newuser_test2",
+                    "password": "password123"
                 }
                 """;
 
