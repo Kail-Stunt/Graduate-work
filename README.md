@@ -52,7 +52,6 @@ src/main/java/
 └── org/example/diplom/
 
     └── DiplomApplication.java — @SpringBootApplication
-    
 
 Ключевые особенности реализации
 
